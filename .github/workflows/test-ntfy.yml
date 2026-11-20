@@ -1,0 +1,36 @@
+
+name: SVITLO.LIVE ntfy Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send test notification
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "ERROR: NTFY_TOPIC secret is missing"
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            -H "Title: SVITLO.LIVE — тест" \
+            -H "Priority: high" \
+            -H "Tags: white_check_mark, बिजली" \
+            -d "⚡ ТЕСТОВЕ ПОВІДОМЛЕННЯ
+
+          Система SVITLO.LIVE успішно підключилася до ntfy.sh.
+          Час: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+
+          Якщо ти бачиш це повідомлення, доставка працює!" \
+            "https://ntfy.sh/${NTFY_TOPIC}"
+
+          echo "Test notification sent successfully."
