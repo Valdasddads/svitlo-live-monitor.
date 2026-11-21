@@ -442,6 +442,28 @@ def notify_source_status(name: str, failed: bool, detail: str = "") -> None:
     post_ntfy(title, message, priority=priority, tags=tags)
 
 
+def write_dashboard_data(state: dict) -> None:
+    """Publish a small, public-safe JSON snapshot for the static dashboard."""
+    public_state = {
+        "updated_at": utcnow().isoformat(),
+        "last_run": state.get("last_run"),
+        "active": state.get("active", {}),
+        "source_status": state.get("source_status", {}),
+        "daily_stats": state.get("daily_stats", {}),
+        "schedule_updated_at": state.get("schedule_updated_at"),
+        "schedule_transitions": state.get("schedule_transitions", []),
+        "region": "Костопіль / Рівненська область",
+        "queue": QUEUE,
+        "timezone": "Europe/Kyiv",
+    }
+    output = Path("docs/status.json")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        json.dumps(public_state, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
+
 def send_daily_summary(stats: dict, errors: list[str]) -> None:
     title = "SVITLO.LIVE DAILY REPORT"
     message = (
@@ -589,8 +611,8 @@ def get_schedule_days(queue_schedule: dict) -> dict:
     today = localnow().date()
 
     dates = [
-        today,
-        today + timedelta(days=1),
+        today + timedelta(days=offset)
+        for offset in range(7)
     ]
 
     result = {}
@@ -809,6 +831,16 @@ def process_schedule(
     )
 
     transitions = build_schedule_transitions(days)
+    state["schedule_transitions"] = [
+        {
+            "time": item["time"].isoformat(),
+            "new_value": item["new_value"],
+            "old_value": item["old_value"],
+            "day": item["day"],
+        }
+        for item in transitions
+    ]
+    state["schedule_updated_at"] = now.isoformat()
 
     if not transitions:
         print(
@@ -1068,6 +1100,11 @@ def main() -> int:
             print(f"[REPORT WARN] Daily summary failed: {exc}")
 
     save_state(state)
+    try:
+        write_dashboard_data(state)
+        print("[DASHBOARD] Public status snapshot updated.")
+    except Exception as exc:
+        print(f"[DASHBOARD WARN] Could not write dashboard data: {exc}")
 
     print("")
     print("========================================")
