@@ -1,0 +1,81 @@
+name: SVITLO.LIVE Health Watchdog
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svitlo-live-watchdog
+  cancel-in-progress: true
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check monitor heartbeat
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          topic = os.environ.get("NTFY_TOPIC", "").strip()
+          if not topic:
+              print("NTFY_TOPIC is missing; cannot send watchdog alert.")
+              sys.exit(1)
+
+          state_path = Path("state.json")
+          last_run = None
+          if state_path.exists():
+              try:
+                  state = json.loads(state_path.read_text(encoding="utf-8"))
+                  value = state.get("last_run")
+                  if value:
+                      last_run = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                      if last_run.tzinfo is None:
+                          last_run = last_run.replace(tzinfo=timezone.utc)
+                      last_run = last_run.astimezone(timezone.utc)
+              except Exception as exc:
+                  print(f"Could not read monitor heartbeat: {exc}")
+
+          now = datetime.now(timezone.utc)
+          age = (now - last_run).total_seconds() / 60 if last_run else None
+
+          # One alert window prevents repeated notifications during a prolonged outage.
+          if age is None or 15 <= age < 21:
+              if age is None:
+                  message = "SVITLO.LIVE: state.json або last_run відсутній. Монітор ще не записав heartbeat."
+              else:
+                  message = (
+                      f"SVITLO.LIVE не оновлював heartbeat {age:.1f} хвилин. "
+                      "Перевір Cloudflare Worker та GitHub Actions."
+                  )
+              request = Request(
+                  f"https://ntfy.sh/{topic}",
+                  data=message.encode("utf-8"),
+                  headers={
+                      "Title": "SVITLO.LIVE MONITOR NOT RUNNING",
+                      "Priority": "high",
+                      "Tags": "warning,rotating_light",
+                      "User-Agent": "SVITLO-LIVE-Watchdog",
+                  },
+                  method="POST",
+              )
+              with urlopen(request, timeout=20) as response:
+                  print(f"Watchdog alert sent: HTTP {response.status}")
+          else:
+              print(f"Monitor heartbeat is fresh: {age:.1f} minutes old.")
+          PY
