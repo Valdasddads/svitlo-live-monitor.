@@ -20,3 +20,18 @@
 - Скрипт ігнорує новини старші за 12 годин; для офіційних новин потрібна дата публікації, яку можна розпізнати.
 - Це перша версія монітора. Перевірка HTML-структури сайтів може потребувати адаптації, якщо сайти змінять розмітку.
 - Не додавайте назву ntfy topic або токени в код чи README. Зберігайте їх лише в GitHub Secrets.
+
+
+## SVITLO.LIVE dashboard
+
+A static dashboard is published from the `docs/` directory.
+
+To enable it:
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch **main** and folder **/docs**, then Save.
+4. After the first successful monitor run, open the Pages URL shown in Settings → Pages.
+
+The monitor writes a public-safe snapshot to `docs/status.json` and commits it together with `state.json`. The dashboard shows the latest published queue 2.1 schedule transitions, source health, and daily counters. It refreshes its data every minute.
+
+The dashboard is informational: it displays the published planned schedule and does not measure actual voltage or confirm a physical power switch.
