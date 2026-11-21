@@ -147,6 +147,9 @@ def load_state() -> dict:
         "active": {},
         "last_run": None,
         "schedule_seen": [],
+        "source_status": {},
+        "daily_stats": {},
+        "daily_summary_sent": None,
     }
 
     if not STATE_FILE.exists():
@@ -425,6 +428,34 @@ def post_ntfy(
     )
 
     response.raise_for_status()
+
+
+def notify_source_status(name: str, failed: bool, detail: str = "") -> None:
+    """Send one ntfy alert when a source changes between healthy and failed."""
+    title = "MONITOR SOURCE ERROR" if failed else "MONITOR SOURCE RECOVERED"
+    priority = "high" if failed else "default"
+    tags = "warning,rotating_light" if failed else "white_check_mark"
+    status = "перестало відповідати" if failed else "знову працює"
+    message = f"Джерело: {name}\nСтатус: {status}"
+    if detail:
+        message += f"\nДеталі: {detail[:700]}"
+    post_ntfy(title, message, priority=priority, tags=tags)
+
+
+def send_daily_summary(stats: dict, errors: list[str]) -> None:
+    title = "SVITLO.LIVE DAILY REPORT"
+    message = (
+        f"Щоденний звіт SVITLO.LIVE\n"
+        f"Дата: {localnow().strftime('%d.%m.%Y')}\n"
+        f"Аварійних подій виявлено: {stats.get('emergency_events', 0)}\n"
+        f"Аварійних сповіщень: {stats.get('emergency_notifications', 0)}\n"
+        f"Сповіщень графіка: {stats.get('schedule_notifications', 0)}\n"
+        f"Помилок джерел за день: {stats.get('source_errors', 0)}\n"
+        f"Останній запуск: {localnow().strftime('%H:%M:%S')} (Київ)"
+    )
+    if errors:
+        message += "\n\nОстанні помилки:\n" + "\n".join(errors[-5:])
+    post_ntfy(title, message, priority="default", tags="bar_chart,calendar")
 
 
 # =========================================================
@@ -879,6 +910,18 @@ def main() -> int:
 
     events: list[dict] = []
     errors = []
+    source_status = state.setdefault("source_status", {})
+    today_key = localnow().date().isoformat()
+    stats = state.setdefault("daily_stats", {})
+    if stats.get("date") != today_key:
+        stats.clear()
+        stats.update({
+            "date": today_key,
+            "emergency_events": 0,
+            "emergency_notifications": 0,
+            "schedule_notifications": 0,
+            "source_errors": 0,
+        })
 
     collectors = [
         ("Telegram", collect_telegram),
@@ -898,6 +941,12 @@ def main() -> int:
 
             collected = collector()
             events.extend(collected)
+            if source_status.get(name) == "error":
+                try:
+                    notify_source_status(name, False)
+                except Exception as notify_exc:
+                    print(f"[WARN] Recovery notification failed for {name}: {notify_exc}")
+            source_status[name] = "ok"
 
             print(
                 f"[OK] {name}: {len(collected)} events"
@@ -908,6 +957,13 @@ def main() -> int:
             errors.append(
                 f"{name}: {type(exc).__name__}: {exc}"
             )
+            stats["source_errors"] = stats.get("source_errors", 0) + 1
+            if source_status.get(name) != "error":
+                try:
+                    notify_source_status(name, True, errors[-1])
+                except Exception as notify_exc:
+                    print(f"[WARN] Error notification failed for {name}: {notify_exc}")
+            source_status[name] = "error"
 
             print(
                 f"[WARN] {errors[-1]}"
@@ -922,6 +978,7 @@ def main() -> int:
     )
 
     sent_emergency = 0
+    stats["emergency_events"] = len(events)
 
     active = state.setdefault(
         "active",
@@ -948,6 +1005,7 @@ def main() -> int:
             send_ntfy(event)
 
             sent_emergency += 1
+            stats["emergency_notifications"] = stats.get("emergency_notifications", 0) + 1
             seen.add(event["id"])
             active[key] = event["kind"]
 
@@ -971,12 +1029,26 @@ def main() -> int:
             state,
             localnow(),
         )
+        stats["schedule_notifications"] = stats.get("schedule_notifications", 0) + sent_schedule
+        if source_status.get("Schedule API") == "error":
+            try:
+                notify_source_status("Schedule API", False)
+            except Exception as notify_exc:
+                print(f"[WARN] Recovery notification failed for Schedule API: {notify_exc}")
+        source_status["Schedule API"] = "ok"
 
     except Exception as exc:
 
         errors.append(
             f"Schedule API: {type(exc).__name__}: {exc}"
         )
+        stats["source_errors"] = stats.get("source_errors", 0) + 1
+        if source_status.get("Schedule API") != "error":
+            try:
+                notify_source_status("Schedule API", True, errors[-1])
+            except Exception as notify_exc:
+                print(f"[WARN] Error notification failed for Schedule API: {notify_exc}")
+        source_status["Schedule API"] = "error"
 
         print(
             f"[SCHEDULE WARN] {errors[-1]}"
@@ -985,6 +1057,15 @@ def main() -> int:
         sent_schedule = 0
 
     state["last_run"] = utcnow().isoformat()
+
+    # Send one daily report after 21:00 Kyiv time.
+    if localnow().hour >= 21 and state.get("daily_summary_sent") != today_key:
+        try:
+            send_daily_summary(stats, errors)
+            state["daily_summary_sent"] = today_key
+            print("[REPORT] Daily summary sent.")
+        except Exception as exc:
+            print(f"[REPORT WARN] Daily summary failed: {exc}")
 
     save_state(state)
 
