@@ -764,7 +764,7 @@ def send_schedule_notification(
 
     priority = (
         "high"
-        if stage == "pre"
+        if stage.startswith("pre")
         else "default"
     )
 
