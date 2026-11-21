@@ -52,7 +52,7 @@ TIMEZONE = ZoneInfo("Europe/Kyiv")
 MAX_AGE_HOURS = 12
 TIMEOUT = 25
 
-SCHEDULE_PRE_ALERT_MINUTES = 15
+SCHEDULE_PRE_ALERT_MINUTES = (30, 15, 5)
 
 # Retry window for notifications if a previous send failed.
 SCHEDULE_RETRY_MINUTES = 20
@@ -768,9 +768,10 @@ def send_schedule_notification(
         else "default"
     )
 
-    if stage == "pre":
+    if stage.startswith("pre"):
 
-        title = f"IN 15 MINUTES: {action}"
+        minutes = int(stage[3:])
+        title = f"IN {minutes} MINUTES: {action}"
 
         message = (
             f"Нагадування для черги {QUEUE}\n\n"
@@ -859,16 +860,14 @@ def process_schedule(
         boundary = transition["time"]
 
         stages = [
-            (
-                "pre",
-                boundary - timedelta(
-                    minutes=SCHEDULE_PRE_ALERT_MINUTES
-                ),
-            ),
-            (
-                "start",
-                boundary,
-            ),
+            *[
+                (
+                    f"pre{minutes}",
+                    boundary - timedelta(minutes=minutes),
+                )
+                for minutes in SCHEDULE_PRE_ALERT_MINUTES
+            ],
+            ("start", boundary),
         ]
 
         for stage, due_time in stages:
