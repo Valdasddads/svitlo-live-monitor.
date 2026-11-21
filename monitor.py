@@ -459,7 +459,7 @@ def write_dashboard_data(state: dict) -> None:
     output = Path("docs/status.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
-        json.dumps(public_state, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(public_state, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
