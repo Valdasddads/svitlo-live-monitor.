@@ -5,19 +5,19 @@
   "active": {
     "region": "active"
   },
-  "last_run": "2026-11-21T19:30:16.905842+00:00",
+  "last_run": "2026-11-21T19:35:14.820408+00:00",
   "schedule_seen": [
-    "266f9070ccfb3d68481d8e96",
     "79eca4abd63f7df5b2ccb7f5",
-    "c0f73b8d5562bfed3e534f6e",
-    "98c96f529f397ff4892082e5",
-    "7f166a68cf6e8574c4f6c0b5",
-    "3c24da80a2937d0709c1b008",
-    "9be65974f1d3d15e564a914e",
-    "49ac99b4f762a858f1b44b46",
-    "518a3bef979bce3a48a95248",
     "fc80a20e51afe97af3c9a119",
-    "e81d2fec436742d8816dbb2d"
+    "3c24da80a2937d0709c1b008",
+    "7f166a68cf6e8574c4f6c0b5",
+    "49ac99b4f762a858f1b44b46",
+    "e81d2fec436742d8816dbb2d",
+    "c0f73b8d5562bfed3e534f6e",
+    "266f9070ccfb3d68481d8e96",
+    "9be65974f1d3d15e564a914e",
+    "518a3bef979bce3a48a95248",
+    "98c96f529f397ff4892082e5"
   ],
   "source_status": {
     "Telegram": "ok",
@@ -58,6 +58,6 @@
       "day": "2026-11-21"
     }
   ],
-  "schedule_updated_at": "2026-11-21T21:30:16.630236+02:00",
+  "schedule_updated_at": "2026-11-21T21:35:14.683610+02:00",
   "daily_summary_sent": "2026-11-21"
 }
