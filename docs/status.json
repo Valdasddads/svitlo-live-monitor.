@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-22T12:15:16.668627+00:00",
-  "last_run": "2026-11-22T12:15:16.668282+00:00",
+  "updated_at": "2026-11-22T12:20:17.129521+00:00",
+  "last_run": "2026-11-22T12:20:17.129254+00:00",
   "active": {
     "region": "active"
   },
@@ -17,7 +17,7 @@
     "schedule_notifications": 0,
     "source_errors": 1
   },
-  "schedule_updated_at": "2026-11-22T14:15:16.506832+02:00",
+  "schedule_updated_at": "2026-11-22T14:20:17.037041+02:00",
   "schedule_transitions": [
     {
       "time": "2026-11-22T22:00:00+02:00",
