@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-23T15:40:18.383247+00:00",
-  "last_run": "2026-11-23T15:40:18.382993+00:00",
+  "updated_at": "2026-11-23T15:45:17.795704+00:00",
+  "last_run": "2026-11-23T15:45:17.795419+00:00",
   "active": {
     "region": "active"
   },
@@ -14,10 +14,10 @@
     "date": "2026-11-23",
     "emergency_events": 0,
     "emergency_notifications": 0,
-    "schedule_notifications": 13,
+    "schedule_notifications": 14,
     "source_errors": 0
   },
-  "schedule_updated_at": "2026-11-23T17:40:18.180748+02:00",
+  "schedule_updated_at": "2026-11-23T17:45:17.435727+02:00",
   "schedule_transitions": [
     {
       "time": "2026-11-23T06:00:00+02:00",
