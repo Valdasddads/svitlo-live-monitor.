@@ -5,31 +5,31 @@
   "active": {
     "region": "active"
   },
-  "last_run": "2026-11-23T10:40:28.363012+00:00",
+  "last_run": "2026-11-23T10:45:17.582396+00:00",
   "schedule_seen": [
-    "c0f73b8d5562bfed3e534f6e",
-    "79eca4abd63f7df5b2ccb7f5",
-    "35bfa15ac3250bb71b0441ee",
-    "e5d73ac0958f0ee5949c1d7c",
-    "cfd4954853db51ccd071e760",
-    "b6fe192bb577b4ec609e7257",
-    "3c24da80a2937d0709c1b008",
-    "98c96f529f397ff4892082e5",
-    "266f9070ccfb3d68481d8e96",
+    "49ac99b4f762a858f1b44b46",
+    "fc80a20e51afe97af3c9a119",
     "22064e241453d4d0cc3f36a3",
-    "7f166a68cf6e8574c4f6c0b5",
-    "73c4b21c86d00946951ead82",
-    "bc1ac21234eebe0167bc1e58",
-    "dfa52294e4afec40ce5c2bad",
-    "518a3bef979bce3a48a95248",
     "ac9353487cdb975f7478386e",
     "9e17c9b8134ce004a0d63f9a",
     "bb176dc632aee38c994d2e85",
-    "e81d2fec436742d8816dbb2d",
-    "49ac99b4f762a858f1b44b46",
+    "b6fe192bb577b4ec609e7257",
+    "3c24da80a2937d0709c1b008",
+    "bc1ac21234eebe0167bc1e58",
+    "dfa52294e4afec40ce5c2bad",
+    "518a3bef979bce3a48a95248",
+    "35bfa15ac3250bb71b0441ee",
     "9be65974f1d3d15e564a914e",
+    "79eca4abd63f7df5b2ccb7f5",
+    "98c96f529f397ff4892082e5",
+    "73c4b21c86d00946951ead82",
+    "7f166a68cf6e8574c4f6c0b5",
     "f6b2a1a57c0a31430b2fc06c",
-    "fc80a20e51afe97af3c9a119"
+    "e81d2fec436742d8816dbb2d",
+    "c0f73b8d5562bfed3e534f6e",
+    "266f9070ccfb3d68481d8e96",
+    "cfd4954853db51ccd071e760",
+    "e5d73ac0958f0ee5949c1d7c"
   ],
   "source_status": {
     "Telegram": "ok",
@@ -70,6 +70,6 @@
       "day": "2026-11-23"
     }
   ],
-  "schedule_updated_at": "2026-11-23T12:40:28.219927+02:00",
+  "schedule_updated_at": "2026-11-23T12:45:17.517711+02:00",
   "daily_summary_sent": "2026-11-22"
 }
