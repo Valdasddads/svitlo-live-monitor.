@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-11-26T20:01:12.650927+00:00",
-  "last_run": "2026-11-26T20:01:12.650511+00:00",
+  "updated_at": "2026-11-26T20:05:19.839163+00:00",
+  "last_run": "2026-11-26T20:05:19.838903+00:00",
   "active": {
     "region": "active"
   },
   "source_status": {
     "Telegram": "ok",
-    "Rivneoblenergo": "error",
+    "Rivneoblenergo": "ok",
     "Rivne OVA": "ok",
     "Schedule API": "ok"
   },
@@ -17,7 +17,7 @@
     "schedule_notifications": 8,
     "source_errors": 53
   },
-  "schedule_updated_at": "2026-11-26T22:01:12.515206+02:00",
+  "schedule_updated_at": "2026-11-26T22:05:19.701611+02:00",
   "schedule_transitions": [
     {
       "time": "2026-11-26T17:00:00+02:00",
