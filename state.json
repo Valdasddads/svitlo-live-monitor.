@@ -6,7 +6,7 @@
   "active": {
     "region": "active"
   },
-  "last_run": "2026-12-05T17:35:15.385735+00:00",
+  "last_run": "2026-12-05T17:40:14.953745+00:00",
   "schedule_seen": [
     "7e81b9f544518ebb9e3ab69b",
     "be111fc5bd58b046a813a457",
@@ -118,6 +118,6 @@
     "source_errors": 2
   },
   "schedule_transitions": [],
-  "schedule_updated_at": "2026-12-05T19:35:15.275857+02:00",
+  "schedule_updated_at": "2026-12-05T19:40:14.776516+02:00",
   "daily_summary_sent": "2026-12-04"
 }
