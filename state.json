@@ -1,12 +1,12 @@
 {
   "seen": [
-    "9534419fc0708f8e255fe91e",
-    "27abe0b9a7f8ea8469914eb0"
+    "27abe0b9a7f8ea8469914eb0",
+    "9534419fc0708f8e255fe91e"
   ],
   "active": {
     "region": "active"
   },
-  "last_run": "2026-12-05T23:10:22.757450+00:00",
+  "last_run": "2026-12-05T23:15:15.304016+00:00",
   "schedule_seen": [
     "7e81b9f544518ebb9e3ab69b",
     "be111fc5bd58b046a813a457",
@@ -118,6 +118,6 @@
     "source_errors": 0
   },
   "schedule_transitions": [],
-  "schedule_updated_at": "2026-12-06T01:10:22.606755+02:00",
+  "schedule_updated_at": "2026-12-06T01:15:15.162927+02:00",
   "daily_summary_sent": "2026-12-05"
 }
