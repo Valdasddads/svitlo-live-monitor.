@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-06T05:46:05.168385+00:00",
-  "last_run": "2026-12-06T05:46:05.168027+00:00",
+  "updated_at": "2026-12-06T05:50:15.104549+00:00",
+  "last_run": "2026-12-06T05:50:15.104248+00:00",
   "active": {
     "region": "active"
   },
   "source_status": {
     "Telegram": "ok",
-    "Rivneoblenergo": "error",
+    "Rivneoblenergo": "ok",
     "Rivne OVA": "ok",
     "Schedule API": "ok"
   },
@@ -17,7 +17,7 @@
     "schedule_notifications": 0,
     "source_errors": 2
   },
-  "schedule_updated_at": "2026-12-06T07:46:04.832252+02:00",
+  "schedule_updated_at": "2026-12-06T07:50:14.991482+02:00",
   "schedule_transitions": [],
   "region": "Костопіль / Рівненська область",
   "queue": "2.1",
