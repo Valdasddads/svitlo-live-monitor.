@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-06T09:45:14.018690+00:00",
-  "last_run": "2026-12-06T09:45:13.981728+00:00",
+  "updated_at": "2026-12-06T09:50:13.711803+00:00",
+  "last_run": "2026-12-06T09:50:13.711540+00:00",
   "active": {
     "region": "active"
   },
@@ -17,7 +17,7 @@
     "schedule_notifications": 0,
     "source_errors": 2
   },
-  "schedule_updated_at": "2026-12-06T11:45:13.846035+02:00",
+  "schedule_updated_at": "2026-12-06T11:50:13.611363+02:00",
   "schedule_transitions": [],
   "region": "Костопіль / Рівненська область",
   "queue": "2.1",
