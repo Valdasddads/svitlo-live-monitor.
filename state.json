@@ -7,7 +7,7 @@
   "active": {
     "region": "active"
   },
-  "last_run": "2027-01-01T13:00:20.864798+00:00",
+  "last_run": "2027-01-01T13:05:19.484712+00:00",
   "schedule_seen": [
     "19a4568a8114ac1a4783fe9a",
     "62a23bee660645980df0b374",
@@ -132,7 +132,7 @@
     "emergency_events": 0,
     "emergency_notifications": 0,
     "schedule_notifications": 0,
-    "source_errors": 192
+    "source_errors": 193
   },
   "schedule_transitions": [
     {
