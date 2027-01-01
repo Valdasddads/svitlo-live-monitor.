@@ -9,13 +9,13 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172844,var(--bg) 60%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:.18em;color:var(--green);font-weight:800}.sub{color:var(--muted);margin-top:5px}.pill{border:1px solid var(--line);padding:8px 12px;border-radius:99px;color:var(--muted);font-size:12px}
 .hero{margin:26px 0 18px;padding:25px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#172943,#111b2d);display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
-.status{font-size:clamp(27px,5vw,42px);font-weight:800;margin:8px 0}.status.on{color:var(--green)}.status.off{color:var(--red)}.bigtime{font-size:clamp(28px,5vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
+.status{font-size:clamp(27px,5vw,42px);font-weight:800;margin:8px 0}.status.on{color:var(--green)}.status.off{color:var(--red)}.status.unknown{color:var(--amber)}.timestamps{display:grid;gap:4px}.fallback{color:var(--amber)}.bigtime{font-size:clamp(28px,5vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px}.label{color:var(--muted);font-size:12px}.value{font-size:25px;font-weight:750;margin-top:8px}.section{margin:28px 0 12px;font-size:19px}.timeline{display:grid;gap:9px}.event{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 15px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.event small{display:block;color:var(--muted);margin-top:3px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:9px}.dot.on{background:var(--green)}.dot.off{background:var(--red)}.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.source{padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.ok{color:var(--green)}.bad{color:var(--red)}footer{color:var(--muted);font-size:12px;margin-top:25px;line-height:1.6}
 @media(max-width:650px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.sources{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body><main>
-<header class="top"><div><div class="brand">SVITLO.LIVE</div><div class="sub">Костопіль · Рівненська область · черга 2.1</div></div><div class="pill" id="updated">Завантаження даних…</div></header>
-<section class="hero"><div><div class="label">СТАН ЗА ОСТАННІМ ОПУБЛІКОВАНИМ ГРАФІКОМ</div><div id="status" class="status">Очікуємо дані</div><div class="sub" id="next">Завантажуємо найближчу зміну…</div></div><div><div class="label">ДО НАСТУПНОЇ ЗМІНИ</div><div class="bigtime" id="countdown">—</div></div></section>
+<header class="top"><div><div class="brand">SVITLO.LIVE</div><div class="sub">Костопіль · Рівненська область · черга 2.1</div></div><div class="pill timestamps"><span id="updated">Завантаження даних…</span><span id="scheduleUpdated">Графік оновлено: —</span></div></header>
+<section class="hero"><div><div class="label">СТАН ЗА ПЛАНОВИМ ГРАФІКОМ</div><div id="status" class="status">Очікуємо дані</div><div class="sub" id="next">Завантажуємо найближчу зміну…</div><p id="fallback" hidden><a class="fallback" href="https://www.roe.vsei.ua/disconnections">Офіційний графік Рівнеобленерго</a></p></div><div><div class="label">ДО НАСТУПНОЇ ЗМІНИ</div><div class="bigtime" id="countdown">—</div></div></section>
 <section class="grid">
 <div class="card"><div class="label">Аварійні події сьогодні</div><div class="value" id="emergency">—</div></div>
 <div class="card"><div class="label">Сповіщення графіка</div><div class="value" id="scheduleAlerts">—</div></div>
@@ -23,22 +23,83 @@ main{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justi
 </section>
 <h2 class="section">Графік на 7 днів</h2><div id="timeline" class="timeline"><div class="card">Завантажуємо графік…</div></div>
 <h2 class="section">Стан джерел</h2><div id="sources" class="sources"></div>
-<footer>Дані беруться з останнього успішного запуску монітора. Графік є плановим і не підтверджує фактичну наявність напруги. Автооновлення сторінки — кожні 60 секунд.</footer>
+<footer>Час перевірки монітора та час оновлення графіка відображаються окремо. Якщо джерело недоступне, дані старші за 30 хвилин або немає підтверджених переходів на поточну добу за київським часом, поточний стан і відлік не показуються. Графік є плановим і не підтверджує фактичну наявність напруги. Автооновлення сторінки — кожні 60 секунд.</footer>
 </main>
 <script>
 let data=null;
-const fmt=(s)=>new Intl.DateTimeFormat('uk-UA',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(s));
-function render(d){data=d;const now=new Date();document.getElementById('updated').textContent='Дані: '+(d.last_run?fmt(d.last_run):'немає heartbeat');
-const events=(d.schedule_transitions||[]).map(x=>({...x,date:new Date(x.time)})).filter(x=>x.date>now).sort((a,b)=>a.date-b.date);
-const prev=(d.schedule_transitions||[]).map(x=>({...x,date:new Date(x.time)})).filter(x=>x.date<=now).sort((a,b)=>b.date-a.date)[0];
-const current=events.length?(events[0].old_value):(prev?prev.new_value:null);
-const status=document.getElementById('status');status.textContent=current===1?'Світло за графіком є':current===2?'За графіком — відключення':'Немає актуального графіка';status.className='status '+(current===1?'on':current===2?'off':'');
-document.getElementById('next').textContent=events.length?(events[0].new_value===1?'Очікується включення: ':'Очікується відключення: ')+fmt(events[0].time):'Немає майбутніх переходів у завантажених даних';
-const countdown=document.getElementById('countdown');if(events.length){let sec=Math.max(0,Math.floor((events[0].date-now)/1000));countdown.textContent=[Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')}else countdown.textContent='—';
-const s=d.daily_stats||{};document.getElementById('emergency').textContent=s.emergency_events??0;document.getElementById('scheduleAlerts').textContent=s.schedule_notifications??0;document.getElementById('errors').textContent=s.source_errors??0;
-document.getElementById('timeline').innerHTML=events.length?events.map(e=>'<div class="event"><div><span class="dot '+(e.new_value===1?'on':'off')+'"></span><b>'+(e.new_value===1?'Світло за графіком':'Планове відключення')+'</b><small>'+fmt(e.time)+'</small></div><b>'+(e.new_value===1?'УВІМКНЕННЯ':'ВИМКНЕННЯ')+'</b></div>').join(''):'<div class="card">Майбутніх переходів немає. Перевірте дату оновлення графіка.</div>';
-const names=Object.entries(d.source_status||{});document.getElementById('sources').innerHTML=names.map(([n,v])=>'<div class="source"><div class="label">'+n+'</div><b class="'+(v==='ok'?'ok':'bad')+'">'+(v==='ok'?'● Працює':'● Помилка')+'</b></div>').join('')||'<div class="source">Статуси ще не опубліковані</div>';
+const byId=id=>document.getElementById(id);
+const MAX_SCHEDULE_AGE_MS=30*60*1000;
+const dateFormat=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Kyiv'});
+const fmt=(s)=>{const date=new Date(s);return s&&Number.isFinite(+date)?new Intl.DateTimeFormat('uk-UA',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(date):'—'};
+function kyivDay(date){
+  const parts=Object.fromEntries(dateFormat.formatToParts(date).map(p=>[p.type,p.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
 }
-async function load(){try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);render(await r.json())}catch(e){document.getElementById('updated').textContent='Помилка завантаження даних';console.error(e)}}
+function getScheduleView(d,now){
+  const updated=d.schedule_updated_at?new Date(d.schedule_updated_at):null;
+  const today=kyivDay(now);
+  if(d.source_status?.['Schedule API']!=='ok')return {reason:'Джерело графіка недоступне або повернуло помилку.'};
+  if(!updated||!Number.isFinite(+updated)||+updated>+now||kyivDay(updated)!==today||now-updated>MAX_SCHEDULE_AGE_MS)
+    return {reason:'Немає свіжого оновлення графіка на поточну добу.'};
+  const transitions=(Array.isArray(d.schedule_transitions)?d.schedule_transitions:[])
+    .filter(x=>x&&[1,2].includes(x.old_value)&&[1,2].includes(x.new_value)&&x.old_value!==x.new_value)
+    .map(x=>({...x,date:new Date(x.time)}))
+    .filter(x=>x.time&&Number.isFinite(+x.date)&&x.day===kyivDay(x.date))
+    .sort((a,b)=>a.date-b.date);
+  // The published snapshot contains transitions only, not full-day slot coverage.
+  // Never infer today's status from yesterday's or tomorrow's transition.
+  const daily=transitions.filter(x=>x.day===today);
+  if(!daily.length)return {reason:'Немає підтверджених переходів на поточну добу.'};
+  const next=daily.find(x=>x.date>now);
+  const prev=daily.filter(x=>x.date<=now).pop();
+  return {current:next?next.old_value:prev.new_value,next,events:transitions.filter(x=>x.date>now)};
+}
+function showUnknown(reason){
+  byId('status').textContent='Немає актуального графіка';
+  byId('status').className='status unknown';
+  byId('next').textContent=reason;
+  byId('countdown').textContent='—';
+  byId('timeline').innerHTML='<div class="card">Графік недоступний або не підтверджений. Перевірте офіційне джерело.</div>';
+  byId('fallback').hidden=false;
+}
+function render(d,now=new Date()){
+  data=d;
+  byId('updated').textContent='Монітор перевірено: '+fmt(d.last_run);
+  byId('scheduleUpdated').textContent='Графік оновлено: '+fmt(d.schedule_updated_at);
+  const view=getScheduleView(d,now);
+  if(view.reason){showUnknown(view.reason)}else{
+    const {current,next,events}=view;
+    byId('status').textContent=current===1?'Світло за графіком є':'За графіком — відключення';
+    byId('status').className='status '+(current===1?'on':'off');
+    byId('fallback').hidden=true;
+    byId('next').textContent=next?(next.new_value===1?'Очікується увімкнення: ':'Очікується відключення: ')+fmt(next.time):'Сьогодні більше підтверджених переходів немає';
+    if(next){
+      const sec=Math.max(0,Math.floor((next.date-now)/1000));
+      byId('countdown').textContent=[Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+    }else byId('countdown').textContent='—';
+    byId('timeline').innerHTML=events.length?events.map(e=>'<div class="event"><div><span class="dot '+(e.new_value===1?'on':'off')+'"></span><b>'+(e.new_value===1?'Світло за графіком':'Планове відключення')+'</b><small>'+fmt(e.time)+'</small></div><b>'+(e.new_value===1?'УВІМКНЕННЯ':'ВИМКНЕННЯ')+'</b></div>').join(''):'<div class="card">Майбутніх підтверджених переходів немає.</div>';
+  }
+  const s=d.daily_stats||{};
+  byId('emergency').textContent=s.emergency_events??0;
+  byId('scheduleAlerts').textContent=s.schedule_notifications??0;
+  byId('errors').textContent=s.source_errors??0;
+  const names=Object.entries(d.source_status||{});
+  byId('sources').innerHTML=names.map(([n,v])=>'<div class="source"><div class="label">'+n+'</div><b class="'+(v==='ok'?'ok':'bad')+'">'+(v==='ok'?'● Працює':'● Помилка')+'</b></div>').join('')||'<div class="source">Статуси ще не опубліковані</div>';
+}
+async function load(){
+  try{
+    const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const snapshot=await r.json();
+    if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('Invalid snapshot');
+    render(snapshot);
+  }catch(e){
+    // Do not let the one-second timer redraw a cached success after a failed fetch.
+    data=null;
+    byId('updated').textContent='Помилка завантаження даних';
+    showUnknown('Не вдалося отримати свіжі дані монітора.');
+    console.error(e);
+  }
+}
 load();setInterval(load,60000);setInterval(()=>{if(data)render(data)},1000);
 </script></body></html>
